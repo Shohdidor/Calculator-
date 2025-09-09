@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supercalifragilisticexpialidocious Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', cursive;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .calculator-container {
+            position: relative;
+            perspective: 1000px;
+        }
+        
+        .calculator {
+            width: 280px;
+            padding: 25px 20px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .calculator:hover {
+            transform: rotateY(5deg) rotateX(5deg);
+        }
+        
+        .calculator::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 14px;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            letter-spacing: 2px;
+            animation: glow 2s infinite alternate;
+        }
+        
+        .display-container {
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .display {
+            width: 100%;
+            height: 80px;
+            padding: 15px;
+            font-size: 28px;
+            text-align: right;
+            border: none;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            box-sizing: border-box;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        button {
+            padding: 15px 0;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0));
+            clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%);
+        }
+        
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .operator {
+            background: rgba(255, 152, 0, 0.3);
+        }
+        
+        .equals {
+            background: rgba(76, 175, 80, 0.4);
+            grid-column: span 2;
+        }
+        
+        .clear, .delete {
+            background: rgba(244, 67, 54, 0.4);
+        }
+        
+        .magic {
+            background: rgba(156, 39, 176, 0.4);
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: sparkle 1s forwards;
+        }
+        
+        @keyframes sparkle {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(2);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #e60073, 0 0 20px #e60073;
+            }
+            to {
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff4da6, 0 0 40px #ff4da6;
+            }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(2deg);
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            pointer-events: none;
+            animation: confetti-fall 5s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator floating">
+            <h1 class="title">Calculator</h1>
+            
+            <div class="display-container">
+                <input type="text" class="display" value="0" readonly>
+            </div>
+            
+            <div class="buttons">
+                <button class="clear" onclick="Clear()">C</button>
+                <button class="delete" onclick="Del()">⌫</button>
+                <button class="magic" onclick="addSparkles()">✨</button>
+                <button class="operator" onclick="Click('/')">/</button>
+                
+                <button onclick="Click('7')">7</button>
+                <button onclick="Click('8')">8</button>
+                <button onclick="Click('9')">9</button>
+                <button class="operator" onclick="Click('*')">×</button>
+                
+                <button onclick="Click('4')">4</button>
+                <button onclick="Click('5')">5</button>
+                <button onclick="Click('6')">6</button>
+                <button class="operator" onclick="Click('-')">-</button>
+                
+                <button onclick="Click('1')">1</button>
+                <button onclick="Click('2')">2</button>
+                <button onclick="Click('3')">3</button>
+                <button class="operator" onclick="Click('+')">+</button>
+                
+                <button onclick="Click('0')">0</button>
+                <button onclick="Click('.')">.</button>
+                <button class="equals" onclick="Calculate()">=</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let display = document.querySelector('.display');
+        let expression = '';
+        
+        function Click(value) {
+            if (display.value === '0' && value !== '.') {
+                display.value = value;
+            } else {
+                display.value += value;
+            }
+            expression += value;
+            createSparkle(event);
+        }
+        
+        function Clear() {
+            display.value = '0';
+            expression = '';
+            createSparkle(event);
+            createConfetti();
+        }
+        
+        function Del() {
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+                expression = expression.slice(0, -1);
+            } else {
+                display.value = '0';
+                expression = '';
+            }
+            createSparkle(event);
+        }
+        
+        function Calculate() {
+            try {
+                let result = eval(expression);
+                display.value = result;
+                expression = result.toString();
+                createSparkle(event);
+                createConfetti();
+            } catch (error) {
+                display.value = 'Error';
+                expression = '';
+                setTimeout(() => {
+                    display.value = '0';
+                }, 1000);
+            }
+        }
+        
+        function createSparkle(event) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            
+            const x = event.clientX;
+            const y = event.clientY;
+            
+            sparkle.style.left = `${x - 5}px`;
+            sparkle.style.top = `${y - 5}px`;
+            
+            const tx = (Math.random() - 0.5) * 100;
+            const ty = (Math.random() - 0.5) * 100;
+            
+            sparkle.style.setProperty('--tx', `${tx}px`);
+            sparkle.style.setProperty('--ty', `${ty}px`);
+            
+            document.body.appendChild(sparkle);
+            
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1000);
+        }
+        
+        function createConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                const colors = ['#ff4da6', '#00ffcc', '#ffff00', '#ff9900', '#4dff4d'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.background = color;
+                
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.width = `${Math.random() * 10 + 5}px`;
+                confetti.style.height = `${Math.random() * 10 + 5}px`;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                
+                confetti.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+        
+        function addSparkles() {
+            createConfetti();
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createSparkle({
+                        clientX: Math.random() * window.innerWidth,
+                        clientY: Math.random() * window.innerHeight
+                    });
+                }, i * 100);
+            }
+        }
+        
+        // Initial sparkles when page loads
+        window.onload = function() {
+            setTimeout(() => {
+                addSparkles();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
